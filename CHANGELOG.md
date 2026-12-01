@@ -7,6 +7,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Documentation
+- README: rewritten opening and Benchmark section, in line with the 0.2.0
+  paper. It now covers all 32 benchmarked subcommands, shows the redrawn
+  paper figures (`docs/figures/`), gives the headline numbers and adds a
+  Citation section with the software and data DOIs.
 - README: says which subcommands take `--input` / `--output` (17 of 32)
   and which take named inputs, adds a Zenodo DOI badge and a "Try it on
   the example data" walkthrough.
