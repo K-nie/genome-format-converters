@@ -12,10 +12,21 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24490381.svg)](https://doi.org/10.5281/zenodo.24490381)
 
-A uniform command-line toolkit for converting common bioinformatics file
-formats. Each converter follows the same interface: point it at an input
-directory (or single file), point it at an output directory (or single file
-/ stdout), and it writes the conversion.
+gfc converts genome files between formats. It has 32 conversions in six
+domains. These are sequences and reads, annotation, alignments, comparative
+genomics and search, variants, and phylogenetics. Every conversion uses one
+flag convention, and none calls an external program. Nine of the 32
+conversions, including VCF to pseudohaploid EIGENSTRAT, have no full route
+in 12 other converters we checked.
+
+Every subcommand is benchmarked for correctness. A four-state comparison
+names the conventions that make two correct files differ and reports real
+disagreements. gfc matched the reference tool on all 32 tasks. The same
+comparison found defects in other tools. EMBOSS seqret misplaced features,
+and AGAT dropped transcripts.
+
+This README describes version 0.2.0, the release described in the paper
+(Narh-Madey, Hittinger and Rokas, submitted to *G3*).
 
 ## Table of Contents
 
@@ -34,52 +45,51 @@ directory (or single file), point it at an output directory (or single file
 - [Scripts Overview](#scripts-overview)
 - [Try it on the example data](#try-it-on-the-example-data)
 - [Testing](#testing)
+- [Citation](#citation)
 - [License](#license)
 - [Contributing](#contributing)
 
 ## Features
 
-- **Uniform interface** — 30 of the 32 subcommands accept `--input-dir` / `--output-dir` (batch mode), and 17 of those also accept `--input` / `--output` (single-file mode, with `-` for stdin/stdout where it makes sense). The other two take named inputs: `annotate-tree` takes `--tree`, `--aln` and `--output`, and `orthogroups-to-fasta` takes `--orthogroups`, `--fasta-dir` and `--output-dir`.
-- **Batch processing** — convert every file of a recognised type in a directory in one call. `--pattern GLOB` restricts the set; `--threads N` converts files in parallel worker processes, with output identical to a sequential run.
-- **Fails loudly** — converters raise on malformed input and exit non-zero so pipelines can detect failure. Progress and warnings go to stderr; data goes to stdout or the output path.
-- **Lightweight** — pure-Python, depends on Biopython, pysam, cyvcf2, bcbio-gff, numpy, and pandas.
-- **Checked correctness** — the benchmark scores every output against a reference tool with executable comparators (byte-identical, structurally equivalent under a named convention, not comparable, or disagreement), and a mutation test shows they catch seeded defects.
+- **Uniform interface** — 30 of the 32 subcommands accept `--input-dir` / `--output-dir` (batch mode), and 17 of those also accept `--input` / `--output` (single-file mode, with `-` for stdin/stdout where it makes sense). The other two take named inputs. `annotate-tree` takes `--tree`, `--aln` and `--output`, and `orthogroups-to-fasta` takes `--orthogroups`, `--fasta-dir` and `--output-dir`.
+- **Batch processing** — convert every file of a recognised type in a directory in one call. `--pattern GLOB` restricts the set, and `--threads N` converts files in parallel worker processes, with output identical to a sequential run.
+- **Fails loudly** — converters raise on malformed input and exit non-zero so pipelines can detect failure. Progress and warnings go to stderr, and data goes to stdout or the output path.
+- **Lightweight** — pure Python, with no external programs. It depends on Biopython, pysam, cyvcf2, bcbio-gff, numpy and pandas. A fresh conda install is 53 packages and 387 MB.
+- **Checked correctness** — all 32 subcommands are benchmarked against a reference. Executable comparators score each output as byte-identical, structurally equivalent under a named convention, not comparable, or a disagreement. A mutation test checks that they catch planted defects. See [Benchmark](#benchmark).
 
 ## Benchmark
 
-`benchmarks/` holds a head-to-head harness covering 8 tasks against
-established single-purpose tools: EIGENSOFT convertf, PLINK 1.9/2,
-bcftools, AGAT, gffread, UCSC utilities, bedops, EMBOSS seqret, pyhmmer and
-BioConvert. Inputs are 1000 Genomes chr22 biallelic SNPs for the VCF tasks
-and a Y1000+ slice for the annotation tasks.
+All 32 subcommands are benchmarked for correctness. Every script behind the
+benchmark is in [`benchmarks/`](benchmarks/), and the results are archived
+at Zenodo ([10.5281/zenodo.24509948](https://doi.org/10.5281/zenodo.24509948)).
 
-| Task | Conversion |
-|---|---|
-| T1 | VCF → EIGENSTRAT |
-| T2 | VCF → PLINK binary |
-| T3 | FASTA + GFF3 → GenBank |
-| T4 | GFF3 → GTF |
-| T5 | GFF3 → BED12 |
-| T6 | HMMER tblout → TSV |
-| T7 | OrthoFinder orthogroups → per-OG FASTA |
-| T8 | VCF → pseudohaploid EIGENSTRAT |
-
-**Correctness.** `benchmarks/four_state.py` assigns each (task, tool)
-output one of four states against the task's reference:
+Correct tools can write different files. One tool writes `chr22` where
+another writes `22`, or orders alleles differently. A byte comparison calls
+these failures. [`benchmarks/four_state.py`](benchmarks/four_state.py)
+instead gives each output one of four states against a reference.
 
 - `byte`: byte-identical after line-ending normalisation.
-- `structural`: same content once a named convention difference is allowed for. The verdict records which convention, e.g. `chrom-label`, `allele-order` or `exon-fusion`.
-- `limitation`: the outputs cannot be compared on this axis, e.g. a BED6 reference against BED12 output.
-- `disagreement`: a content difference that no documented convention explains.
+- `structural`: the same content once a named convention is allowed for, such as `chrom-label`, `allele-order` or `exon-fusion`.
+- `limitation`: the outputs cannot be compared on this axis, such as BED6 against BED12.
+- `disagreement`: a content difference that no named convention explains.
 
-T8 is stochastic, so it is checked against its input VCF instead. Every
-call must be consistent with the source genotype, and het draws must be
-balanced. `python benchmarks/mutation_test.py` seeds 29 defects across
-the 8 tasks and confirms each one is reported as `disagreement`, while
-convention-only rewrites stay `structural`.
+A mutation test plants defects in gfc's output and checks that each one is
+reported as a disagreement. gfc's output matched the reference on all 32
+tasks. Eight main tasks (T1 to T8) also compare wall time and peak memory
+with established tools, including convertf, PLINK 1.9 and 2, AGAT, gffread,
+the UCSC utilities and EMBOSS seqret. The other 24 subcommands each have
+their own task in [`benchmarks/extended/`](benchmarks/extended/).
 
-Updated timings with these checks are being re-measured. Reproduce with
-`bash benchmarks/run_bench.sh` after `pip install -e .`.
+Reproduce the main tasks and the mutation test with:
+
+```bash
+pip install -e .
+bash benchmarks/run_bench.sh
+python benchmarks/mutation_test.py
+```
+
+[`benchmarks/README.md`](benchmarks/README.md) covers the environment, the
+data downloads and the extended tasks.
 
 ## Installation
 
@@ -89,9 +99,9 @@ Updated timings with these checks are being re-measured. Reproduce with
 pip install genome-format-converters
 ```
 
-The command it installs is `gfc`. (The unrelated PyPI package named `gfc`
-is not this tool.) PyPI currently has an older release (0.1.2); install
-from source for everything described here.
+The command it installs is `gfc`. The unrelated PyPI package named `gfc`
+is not this tool. PyPI still has an older release (0.1.2). Until 0.2.0 is
+on PyPI, install from source to get everything described here.
 
 ### From source
 
@@ -115,7 +125,7 @@ After installation the `gfc` command becomes available. The general form is:
 
 ```bash
 gfc <subcommand> --input-dir INPUT_DIR --output-dir OUTPUT_DIR [options]
-# or, single-file (17 subcommands; see `gfc <subcommand> --help`):
+# or, single-file (17 subcommands, see `gfc <subcommand> --help`):
 gfc <subcommand> --input FILE --output FILE [options]
 ```
 
@@ -178,7 +188,7 @@ gfc <subcommand> --help     # detailed options for one subcommand
 | `eigenstrat-to-vcf`    | EIGENSTRAT triplet → VCF (diploid, or `--haploid` for pseudohaploid data)      | `gfc eigenstrat-to-vcf --input-dir ./eig --output-dir ./vcf --ref-fasta genome.fa` |
 | `vcf-to-snp-alignment` | VCF → SNP alignment for phylogenetics (relaxed PHYLIP, FASTA or NEXUS)         | `gfc vcf-to-snp-alignment --input-dir ./vcf --output-dir ./aln --min-samples 10` |
 
-**EIGENSTRAT note.** Outputs a triplet per input VCF (`<stem>.geno`, `<stem>.snp`, `<stem>.ind`). Only biallelic SNPs are emitted; indels, multi-allelic sites, and non-ACGT alleles are skipped per the `convertf` / `smartpca` convention. Genotype encoding is **2** = hom-ref, **1** = het, **0** = hom-alt, **9** = missing. The pseudohaploid variant draws one allele uniformly at random per site per sample, so its `.geno` file contains only 0, 2, and 9.
+**EIGENSTRAT note.** Outputs a triplet per input VCF (`<stem>.geno`, `<stem>.snp`, `<stem>.ind`). Only biallelic SNPs are emitted. Indels, multi-allelic sites, and non-ACGT alleles are skipped per the `convertf` / `smartpca` convention. Genotype encoding is **2** = hom-ref, **1** = het, **0** = hom-alt, **9** = missing. The pseudohaploid variant draws one allele uniformly at random per site per sample, so its `.geno` file contains only 0, 2, and 9.
 
 Useful flags on both EIGENSTRAT converters:
 
@@ -200,7 +210,7 @@ Useful flags on both EIGENSTRAT converters:
 
 **`eigenstrat-to-vcf`.** Writes the `.snp` first allele as REF and the second as ALT (2 → `0/0`, 1 → `0/1`, 0 → `1/1`, 9 → `./.`). EIGENSTRAT alleles follow the producing tool's polarisation, so pass `--ref-fasta` (indexed FASTA) to re-orient sites to the reference genome. Packed ANCESTRYMAP / TGENO `.geno` files are rejected with an explanation.
 
-**`vcf-to-snp-alignment`.** One sequence per sample, one column per biallelic SNP. Heterozygous calls become IUPAC codes by default (`--het random` picks one allele, seeded per file with `--seed`; `--het missing` writes `N`). `--format phylip|fasta|nexus`, `--min-samples N` drops poorly called sites, and `--drop-invariant` removes columns where all called samples share one base (useful before IQ-TREE `+ASC`).
+**`vcf-to-snp-alignment`.** One sequence per sample, one column per biallelic SNP. Heterozygous calls become IUPAC codes by default (`--het random` picks one allele, seeded per file with `--seed`, and `--het missing` writes `N`). `--format phylip|fasta|nexus`, `--min-samples N` drops poorly called sites, and `--drop-invariant` removes columns where all called samples share one base (useful before IQ-TREE `+ASC`).
 
 ### Phylogenetic tree formats
 
@@ -328,6 +338,16 @@ mkdir -p /tmp/gfc_out
 gfc vcf-to-eigenstrat --input-dir tests/test_data --output-dir /tmp/gfc_out
 ls /tmp/gfc_out  # .geno, .snp and .ind for tiny.vcf and gt_edge_cases.vcf
 ```
+
+## Citation
+
+If you use gfc, please cite the software release and the paper.
+
+- Software: Narh-Madey B, Hittinger CT, Rokas A. genome-format-converters (gfc) version 0.2.0. Zenodo. [doi:10.5281/zenodo.24490381](https://doi.org/10.5281/zenodo.24490381)
+- Benchmark results: [doi:10.5281/zenodo.24509948](https://doi.org/10.5281/zenodo.24509948)
+- Paper: Narh-Madey B, Hittinger CT, Rokas A. gfc: a dependency-light command-line toolkit for cross-domain genome file conversion. Submitted to *G3*.
+
+GitHub's "Cite this repository" button reads [`CITATION.cff`](CITATION.cff).
 
 ## License
 
