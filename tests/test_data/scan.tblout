@@ -1,0 +1,4 @@
+#                                                                 --- full sequence ---- --- best 1 domain ---- --- domain number estimation ----
+# target name        accession  query name           accession    E-value  score  bias   E-value  score  bias   exp reg clu  ov env dom rep inc description of target
+#------------------- ---------- -------------------- ---------- --------- ------ -----   --------- ------ -----   --- --- --- --- --- --- --- --- ---------------------
+YAL001C               -          PF12831.10           -          1.2e-45  154.2   0.3   2.1e-45  153.4   0.3   1.1   1   0   0   1   1   1   1 Uncharacterised protein

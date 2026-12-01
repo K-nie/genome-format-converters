@@ -10,6 +10,7 @@
 ![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)
 ![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-green.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24490381.svg)](https://doi.org/10.5281/zenodo.24490381)
 
 A uniform command-line toolkit for converting common bioinformatics file
 formats. Each converter follows the same interface: point it at an input
@@ -31,13 +32,14 @@ directory (or single file), point it at an output directory (or single file
   - [Orthology / homology](#orthology--homology)
   - [HMMER output](#hmmer-output)
 - [Scripts Overview](#scripts-overview)
+- [Try it on the example data](#try-it-on-the-example-data)
 - [Testing](#testing)
 - [License](#license)
 - [Contributing](#contributing)
 
 ## Features
 
-- **Uniform interface** — every subcommand accepts `--input-dir` / `--output-dir` (batch mode) or `--input` / `--output` (single-file mode, with `-` for stdin/stdout where it makes sense).
+- **Uniform interface** — 30 of the 32 subcommands accept `--input-dir` / `--output-dir` (batch mode), and 17 of those also accept `--input` / `--output` (single-file mode, with `-` for stdin/stdout where it makes sense). The other two take named inputs: `annotate-tree` takes `--tree`, `--aln` and `--output`, and `orthogroups-to-fasta` takes `--orthogroups`, `--fasta-dir` and `--output-dir`.
 - **Batch processing** — convert every file of a recognised type in a directory in one call. `--pattern GLOB` restricts the set; `--threads N` converts files in parallel worker processes, with output identical to a sequential run.
 - **Fails loudly** — converters raise on malformed input and exit non-zero so pipelines can detect failure. Progress and warnings go to stderr; data goes to stdout or the output path.
 - **Lightweight** — pure-Python, depends on Biopython, pysam, cyvcf2, bcbio-gff, numpy, and pandas.
@@ -113,7 +115,7 @@ After installation the `gfc` command becomes available. The general form is:
 
 ```bash
 gfc <subcommand> --input-dir INPUT_DIR --output-dir OUTPUT_DIR [options]
-# or, single-file:
+# or, single-file (17 subcommands; see `gfc <subcommand> --help`):
 gfc <subcommand> --input FILE --output FILE [options]
 ```
 
@@ -258,9 +260,61 @@ The underlying Python modules live in `src/genome_format_converters/converters/`
 | 31 | `eigenstrat_to_vcf.py`              | EIGENSTRAT triplet → VCF                                            | `.geno` + `.snp` + `.ind`        | `.vcf`                       |
 | 32 | `vcf_to_snp_alignment.py`           | VCF / BCF → SNP alignment                                           | `.vcf`, `.vcf.gz`, `.bcf`        | `.phy` / `.fasta` / `.nex`   |
 
+## Try it on the example data
+
+`tests/test_data/` holds a small example input for every subcommand, so you
+can try each one without downloading data. [`tests/test_data/README.md`](tests/test_data/README.md)
+lists which file goes with which subcommand. From the repository root:
+
+```bash
+D=tests/test_data
+O=gfc_demo          # each command writes into its own folder under here
+
+# Annotation
+gfc gff3-to-gtf      --input-dir $D --output-dir $O/gtf          # tiny.gtf, ensembl_biotypes.gtf
+gfc gtf-to-gff3      --input-dir $D --output-dir $O/gff3         # tiny.gff3
+gfc genbank-to-gff3  --input-dir $D --output-dir $O/gbk2gff      # tiny.gff3
+gfc gff3-to-protein  --input-dir $D --output-dir $O/protein      # tiny.faa (tiny.fasta + tiny.gff3)
+gfc fasta-gff-to-gbk --input-dir $D --output-dir $O/gbk          # tiny.gbk
+
+# Sequences and alignments
+gfc fasta-qual-to-fastq --input-dir $D --output-dir $O/fq        # test.fastq (test.fasta + test.qual)
+gfc convert-alignment   --input-dir $D --output-dir $O/phy --pattern 'aln.fasta' \
+                        --in-format fasta --out-format phylip    # aln.phylip
+gfc stockholm-to-fasta  --input-dir $D --output-dir $O/sto2fa    # aln.fasta
+
+# Mapping, homology and HMMER results
+gfc bam-to-bed           --input-dir $D --output-dir $O/bam      # test.bed
+gfc blast-to-links       --input-dir $D --output-dir $O/blast    # blast.links.tsv
+gfc delta-to-tab         --input-dir $D --output-dir $O/delta    # test.tsv
+gfc maf-to-xmfa          --input-dir $D --output-dir $O/xmfa     # test.xmfa
+gfc hmmer-tblout-to-tsv  --input-dir $D --output-dir $O/hmmer    # scan.tsv
+gfc orthogroups-to-fasta --orthogroups $D/orthogroups/Orthogroups.tsv \
+                         --fasta-dir $D/orthogroups/fastas --output-dir $O/og   # OG0000000.fa, OG0000001.fa
+
+# Variants
+gfc vcf-to-eigenstrat --input-dir $D --output-dir $O/eig         # .geno/.snp/.ind per VCF
+gfc eigenstrat-to-vcf --input-dir $D --output-dir $O/eig2vcf     # tiny.vcf
+gfc vcf-to-plink      --input-dir $D --output-dir $O/plink       # .bed/.bim/.fam per VCF
+gfc vcf-to-consensus  --input-dir $D --output-dir $O/consensus   # tiny_consensus.fa (tiny.vcf + tiny.fasta)
+
+# Trees
+gfc tree-convert  --input-dir $D --output-dir $O/nexus --in-format newick --out-format nexus
+mkdir -p $O/annot
+gfc annotate-tree --tree $D/test_aln.nwk --aln $D/aln.fasta --output $O/annot/aln.nex
+```
+
+Each command logs what it wrote and what it skipped to stderr. For example,
+`vcf-to-eigenstrat` reports the indel it skips in `tiny.vcf`. The remaining
+subcommands (`gff3-to-bed`, `gff3-to-bed12`, `gff3-to-table`,
+`fasta-to-fastq`, `fastq-to-fasta`, `fastq-to-fasta-qual`, `fasta-to-table`,
+`fasta-to-stockholm`, `vcf-to-bed`, `vcf-to-table`, `vcf-to-pseudohaploid`
+and `vcf-to-snp-alignment`) run the same way with `--input-dir $D`. Run
+`gfc examples <subcommand>` for more invocations.
+
 ## Testing
 
-Each converter has a fixture under `tests/test_data/` and tests under `tests/`. The suite also runs the benchmark's correctness mutation test. To run:
+Each converter has an example input under `tests/test_data/` and tests under `tests/`. The suite also runs the benchmark's correctness mutation test. To run:
 
 ```bash
 pip install -e ".[test]"
@@ -272,7 +326,7 @@ Smoke-testing a single subcommand against the bundled fixtures:
 ```bash
 mkdir -p /tmp/gfc_out
 gfc vcf-to-eigenstrat --input-dir tests/test_data --output-dir /tmp/gfc_out
-ls /tmp/gfc_out  # tiny.geno, tiny.snp, tiny.ind
+ls /tmp/gfc_out  # .geno, .snp and .ind for tiny.vcf and gt_edge_cases.vcf
 ```
 
 ## License

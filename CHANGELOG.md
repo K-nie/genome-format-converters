@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+- README: says which subcommands take `--input` / `--output` (17 of 32)
+  and which take named inputs, adds a Zenodo DOI badge and a "Try it on
+  the example data" walkthrough.
+- `tests/test_data/` now has an example input for every subcommand. Added
+  `test.fasta` (pairs with `test.qual`), `blast.tab`, `scan.tblout`,
+  `orthogroups/`, `tiny.gtf`, `aln.sto` and `tiny.geno/.snp/.ind`. Its
+  stale `README.txt` is replaced by `README.md`.
+- `CITATION.cff` records the Zenodo DOIs for 0.2.0.
+- `fig_architecture.py`: back-end counts match the code (Biopython 13,
+  BCBio.GFF 3).
+
 ## [0.2.0] — 2026-11-24
 
 This is the release described in the G3 paper. It combines the two

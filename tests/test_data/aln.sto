@@ -1,0 +1,12 @@
+# STOCKHOLM 1.0
+#=GF SQ 3
+seq1 ACGT-ACGT
+#=GS seq1 AC seq1
+#=GS seq1 DE seq1
+seq2 ACGTACGT-
+#=GS seq2 AC seq2
+#=GS seq2 DE seq2
+seq3 ACGTACGTG
+#=GS seq3 AC seq3
+#=GS seq3 DE seq3
+//

@@ -17,9 +17,14 @@ authors:
 license: "MIT"
 repository-code: "https://github.com/K-nie/genome-format-converters"
 url: "https://github.com/K-nie/genome-format-converters"
-# Replace with the Zenodo DOI once the release is archived. See
-# paper/README.md § Zenodo setup.
-# doi: 10.5281/zenodo.XXXXXXX
+doi: 10.5281/zenodo.24490381
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24490381
+    description: "Release 0.2.0"
+  - type: doi
+    value: 10.5281/zenodo.24490380
+    description: "All versions (concept DOI)"
 keywords:
   - bioinformatics
   - genomics

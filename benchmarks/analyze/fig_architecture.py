@@ -15,7 +15,9 @@ What each box says is taken from the source:
     orthogroups-to-fasta exposes batch_convert(input_dir, output_dir, ...,
     force, pattern), which lists files with _common.iter_input_files and calls
     _convert_file(in, out) on each.
-  * Backends, by import: Biopython SeqIO/AlignIO/Phylo; BCBio.GFF; streaming
+  * Backends, by import: Biopython SeqIO/AlignIO/Phylo (also fasta-gff-to-gbk
+    and genbank-to-gff3, which build SeqFeature objects themselves); BCBio.GFF
+    (gff3-to-bed, gff3-to-table, gff3-to-protein); streaming
     line parsers (gff3_to_gtf, gff3_to_bed12, gtf_to_gff3); pysam/htslib;
     _vcf_fast (numpy GT decode, cyvcf2 fallback) + _eigenstrat_common;
     standard library only.
@@ -49,11 +51,11 @@ plt.rcParams.update({"font.size": 7, "text.color": INK,
 # (family, parsing backend, example subcommands, count)
 FAMILIES = [
     ("Sequences,\nalignments, trees", "Biopython\nSeqIO / AlignIO / Phylo",
-     "fasta-to-fastq\nconvert-alignment\ntree-convert", 11),
+     "fasta-to-fastq\nconvert-alignment\ngenbank-to-gff3", 13),
     ("Annotation,\nstreaming", "two-pass line\nparser",
      "gff3-to-gtf\ngff3-to-bed12\ngtf-to-gff3", 3),
     ("Annotation,\nfeature model", "BCBio.GFF +\nBiopython SeqFeature",
-     "gff3-to-protein\ngenbank-to-gff3\nfasta-gff-to-gbk", 5),
+     "gff3-to-protein\ngff3-to-bed\ngff3-to-table", 3),
     ("Reads and\nvariant tables", "pysam\n(htslib)",
      "bam-to-bed\nvcf-to-table\nvcf-to-consensus", 5),
     ("Population-\ngenetics VCF", "numpy GT decode;\ncyvcf2 fallback",
