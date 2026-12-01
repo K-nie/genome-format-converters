@@ -25,9 +25,6 @@ disagreements. gfc matched the reference tool on all 32 tasks. The same
 comparison found defects in other tools. EMBOSS seqret misplaced features,
 and AGAT dropped transcripts.
 
-This README describes version 0.2.0, the release described in the paper
-(Narh-Madey, Hittinger and Rokas, submitted to *G3*).
-
 ## Table of Contents
 
 - [Features](#features)
@@ -341,11 +338,10 @@ ls /tmp/gfc_out  # .geno, .snp and .ind for tiny.vcf and gt_edge_cases.vcf
 
 ## Citation
 
-If you use gfc, please cite the software release and the paper.
+If you use gfc, please cite the software release.
 
 - Software: Narh-Madey B, Hittinger CT, Rokas A. genome-format-converters (gfc) version 0.2.0. Zenodo. [doi:10.5281/zenodo.24490381](https://doi.org/10.5281/zenodo.24490381)
 - Benchmark results: [doi:10.5281/zenodo.24509948](https://doi.org/10.5281/zenodo.24509948)
-- Paper: Narh-Madey B, Hittinger CT, Rokas A. gfc: a dependency-light command-line toolkit for cross-domain genome file conversion. Submitted to *G3*.
 
 GitHub's "Cite this repository" button reads [`CITATION.cff`](CITATION.cff).
 

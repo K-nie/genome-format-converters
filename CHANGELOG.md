@@ -23,8 +23,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.2.0] — 2026-11-24
 
-This is the release described in the G3 paper. It combines the two
-sections below.
+This release combines the two sections below.
 
 ### Paper-plan engineering pass
 
